@@ -1,6 +1,7 @@
 //! @file shape.hpp
-#ifndef __svg_SVGElements_hpp__ //
+#ifndef __svg_SVGElements_hpp__
 #define __svg_SVGElements_hpp__
+
 
 #include "Color.hpp"
 #include "Point.hpp"
@@ -8,28 +9,28 @@
 #include <vector>
 #include <string>
 
-using namespace std;
 
 namespace svg
 {
     class SVGElement
     {
-
     public:
         SVGElement();
         virtual ~SVGElement();
         virtual void draw(PNGImage &img) const = 0;
         //transformaçoes 
         virtual void translate(const Point &t) = 0;
-        virtual void rotate(int angle, const Point &origin) = 0;
-        virtual void scale(int factor, const Point &origin) = 0;
+        virtual void rotate(const Point &origin, int angle) = 0;
+        virtual void scale(const Point &origin, int factor) = 0;
         //clone - necessario para <use>
         virtual SVGElement *clone() const = 0;
     };
 
+
     // Declaration of namespace functions
     // readSVG -> implement it in readSVG.cpp
     // convert -> already given (DO NOT CHANGE) in convert.cpp
+
 
     void readSVG(const std::string &svg_file,
                  Point &dimensions,
@@ -37,15 +38,17 @@ namespace svg
     void convert(const std::string &svg_file,
                  const std::string &png_file);
 
+
     class Ellipse : public SVGElement
     {
     public:
         Ellipse(const Color &fill, const Point &center, const Point &radius); //tem 2 raios
         void draw(PNGImage &img) const override;
         void translate(const Point &t) override; //move elem
-        void rotate(int angle, const Point &origin) override; //roda
-        void scale(int factor, const Point &origin) override; //escalar elem
+        void rotate(const Point &origin, int degrees) override; //roda
+        void scale(const Point &origin, int v) override; //escalar elem
         SVGElement *clone() const override;
+
 
     protected: //para circle 
         Color fill;
@@ -53,42 +56,50 @@ namespace svg
         Point radius;
     };
 
-    class Circle : public SVGElement 
+
+    class Circle : public Ellipse          
     {
+    public:                                
         Circle(const Color &fill, const Point &center, int radius); //tem 1 raio
     };
+
 
     class Polyline : public SVGElement
     {
     public:
-        Polyline(const vector<Point> &points, const Color &stroke);
+        Polyline(const std::vector<Point> &points, const Color &stroke);
         void draw(PNGImage &img) const override;
         void translate(const Point &t) override;
-        void rotate(int angle, const Point &origin) override;
-        void scale(int factor, const Point &origin) override;
+        void rotate(const Point &origin, int angle) override;
+        void scale(const Point &origin, int factor) override;
         SVGElement *clone() const override;
 
+
     protected:
-        vector<Point> points;
+        std::vector<Point> points;
         Color stroke;
     };
 
-    class Line : public SVGElement
+
+    class Line : public Polyline           
     {
     public:
         Line(const Point &start, const Point &end, const Color &stroke);
     };
 
-    class Polygon : public SVGElement
+
+    class Polygon : public Polyline        
     {
     public:
-        Polygon(const vector<Point> &points, const Color &fill);
+        Polygon(const std::vector<Point> &points, const Color &fill);
         void draw(PNGImage &img) const override;
         SVGElement *clone() const override;
+
 
     protected:
         Color fill;
     };
+
 
     class Rect : public Polygon
     {
@@ -96,6 +107,25 @@ namespace svg
         Rect(const Point &corner, int width, int height, const Color &fill);
     };
 
-    
+
+    class Group : public SVGElement
+    {
+    public:
+        Group(const std::vector<SVGElement *> &elements);
+        ~Group();  // apaga os filhos 
+        /*Group::~Group() {
+    for (SVGElement *e : elements)
+        delete e;
+}*/
+        void draw(PNGImage &img) const override;
+        void translate(const Point &t) override;
+        void rotate(const Point &origin, int angle) override;
+        void scale(const Point &origin, int factor) override;
+        SVGElement *clone() const override;
+
+
+    private:
+        std::vector<SVGElement *> elements;
+    };
 }
 #endif

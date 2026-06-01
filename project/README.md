@@ -45,6 +45,9 @@ Tem draw próprio - Polyline desenha linhas abertas, Polygon desenha uma forma f
 Tem clone próprio — porque tem um membro extra (fill) que o clone da Polyline não sabe copiar
 protected Color fill — cor de preenchimento. É diferente do stroke da Polyline — stroke é a cor da linha, fill é a cor do interior
 
+O que é o <g> (Group)?
+É um contentor — agrupa vários elementos SVG juntos. Serve para aplicar transformações a todos os filhos de uma vez.
+
 SVGElements.cpp
 
 readSVG.cpp
