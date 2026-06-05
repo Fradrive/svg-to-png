@@ -2,13 +2,11 @@
 #ifndef __svg_SVGElements_hpp__
 #define __svg_SVGElements_hpp__
 
-
 #include "Color.hpp"
 #include "Point.hpp"
 #include "PNGImage.hpp"
 #include <vector>
 #include <string>
-
 
 namespace svg
 {
